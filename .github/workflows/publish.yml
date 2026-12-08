@@ -2,32 +2,40 @@ on:
   push:
     branches:
       - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
 
 name: Render and Publish to Github Pages
 
 # you need these permissions to publish to GitHub pages
-permissions: 
+permissions:
   contents: write
   pages: write
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        
+
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # To install LaTeX to build PDF book 
-          # tinytex: true 
+          # To install LaTeX to build PDF book
+          # tinytex: true
           # uncomment below and fill to pin a version
           version: 1.11.9
-      
+
       # To update PATH
       - name: Set up TinyTeX via Quarto manually
         run: |
@@ -43,16 +51,18 @@ jobs:
           tlmgr install dvisvgm
           tlmgr path add
           dvisvgm --help
-      
+
       - name: Install mutool
         run: sudo apt-get install mupdf-tools
-      
+
       # To import libraries in advance for tikz image generation
       - name: Prepare for TikZ rendering
         run: |
-          echo "" >> temp.qmd
-          quarto render temp.qmd --to=pdf --template=_assets/suntemp-tikz.tex
-          rm temp.qmd
+          warmup_dir=$(mktemp -d)
+          trap 'rm -rf -- "$warmup_dir"' EXIT
+          printf '\n' > "$warmup_dir/warmup.qmd"
+          quarto render "$warmup_dir/warmup.qmd" --to=pdf --pdf-engine=xelatex --quiet \
+            --template="$PWD/_assets/suntemp-tikz.tex" --output-dir="$warmup_dir"
 
       # From https://github.com/actions/setup-python
       - name: Setup Python
@@ -61,11 +71,13 @@ jobs:
       - name: Setup Python dependencies
         run: python3 -m pip install .
 
-      # - name: Render Quarto Project
-      #   uses: quarto-dev/quarto-actions/render@v2
-      
+      - name: Render Quarto Website (PR check)
+        if: github.event_name == 'pull_request'
+        run: quarto render --quiet
+
       # NOTE: If Publishing to GitHub Pages, set the permissions correctly (see top of this yaml)
       - name: Publish to GitHub Pages (and render)
+        if: github.event_name != 'pull_request'
         uses: quarto-dev/quarto-actions/publish@v2
         with:
           target: gh-pages

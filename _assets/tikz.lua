@@ -40,24 +40,15 @@ local function tikz2image(src, filetype)
       f:write(tikz_doc_template:format(src))
       f:close()
       
-      local result, command, log = execute_command('xelatex mytikz.tex', 'xelatex_output.log')
-      if not result then
-        print('Command failed: ' .. command)
-        print(log)
-        error("failed to compile TeX file to PDF. Logs printed above.")
-      end
+      local result, command, log = execute_command(
+        'xelatex -interaction=nonstopmode -halt-on-error mytikz.tex', 'xelatex_output.log'
+      )
+      assert(result, ("failed to compile TeX file to PDF.\nCommand: %s\n%s"):format(command or "", log or ""))
 
       result, command, log = execute_command('dvisvgm mytikz.pdf --pdf --zoom=1.5 --font-format=woff2 --no-styles', 'dvisvgm_output.log')
-      if not result then
-        print('Command failed: ' .. command)
-        print(log)
-        error("failed to convert PDF file to SVG. Logs printed above.")
-      end
-      
-      local str = read_file('mytikz.svg')
-      if not str then
-        error("failed to open converted SVG file")
-      end
+      assert(result, ("failed to convert PDF file to SVG.\nCommand: %s\n%s"):format(command or "", log or ""))
+
+      local str = assert(read_file('mytikz.svg'), "failed to open converted SVG file")
       processed_tikz_count = processed_tikz_count + 1
       return str
     end)
@@ -68,11 +59,23 @@ local function code_block_filter(el)
   local type = el.classes[1]
   if type == "{tikz}" then
     if quarto.doc.is_format("pdf") or quarto.doc.is_format("beamer") then
-      return pandoc.RawInline("latex", el.text)
+      return pandoc.RawBlock("latex", el.text)
     elseif quarto.doc.is_format("html") then
+      if processed_tikz_count == 0 then
+        -- Quarto's error() logs the message. Lua's assertion stops the render.
+        for _, command in ipairs({ 'xelatex', 'dvisvgm' }) do
+          assert(pcall(pandoc.pipe, command, { '--version' }, ''),
+            "HTML TikZ rendering requires " .. command .. ". Install it and make sure '" ..
+            command .. " --version' runs in the same terminal as Quarto.")
+        end
+      end
       local filetype = 'svg'
       local svg = tikz2image(el.text, filetype)
-      return pandoc.Div(pandoc.RawInline("html", svg), pandoc.Attr("", {"tikz"}))
+      -- Each conversion starts IDs such as cp0 and page1 afresh. Keep the SVG
+      -- in its own image document so clipping paths and fonts cannot collide.
+      local source = "data:image/svg+xml;base64," .. quarto.base64.encode(svg)
+      local image = pandoc.Image({pandoc.Str("TikZ diagram")}, source)
+      return pandoc.Div({pandoc.Plain({image})}, pandoc.Attr("", {"tikz"}))
     else
       return el
     end
