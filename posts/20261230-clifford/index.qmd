@@ -1,0 +1,116 @@
+---
+title: Clifford Theory：法式大题方法
+author: sun123zxy
+date: 2026-12-30
+lang: zh
+bibliography: index.bib
+
+categories:
+  - math
+  - algebra
+  - rep-theory
+
+number-sections: true
+
+draft: true
+
+format:
+  html: default
+---
+
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\acts}{\curvearrowright}
+\newcommand{\Ind}[3]{\left\uparrow \!_{#1}^{#2} {#3} \right.}
+\newcommand{\Res}[3]{\left\downarrow \!^{#1}_{#2} {#3} \right.}
+\newcommand{\galg}[1]{{k}[{#1}]}
+\newcommand{\mapsfrom}{\leftarrow \! |}
+\newcommand{\im}{\operatorname{im}}
+
+本篇继承[上篇诱导表示](/posts/20250606-indrep)的记号，假定读者熟悉诱导表示的张量积记号与常规记号之间的关系．$k$ 是任意域；$G$ 是任意群；表示是域 $k$ 上的有限维 $k[G]$-左模．
+
+在大群 $G$ 上可约的表示 $V$ 限制到其子群 $H$ 后仍然可约——忘记一部分群元的作用就好了．换句话说，限制表示不可约可以导出原表示不可约．此事反过来不一定成立——一个不可约表示限制到子群后可能更细的分解为若干个不可约表示的直和（半单分解）．所谓 Clifford theory，就是研究该问题在子群 $H$ 正规时的情形．粗略的来说，此时因为对任意 $H$-表示 $W$，$g \otimes W$ 仍然是 $H$-表示（[@rem-otimes-notation]），这使得我们有机会通过这种扭为分解找到较好的结构．
+
+:::{#rem-otimes-notation}
+
+TODO
+:::
+
+Clifford Theory 的主要脉络可陈述如下：设 $k$ 是任意域，$G$ 是群，$H \triangleleft G$ 是其正规子群，$V$ 是 $G$ 在 $k$ 上的（有限维）不可约表示．（注意我们没有要求 $\Res G H V$ 半单——这将会是推论）
+
+- 设 $W$ 是 $V$ 限制到 $H$ 上的一个不可约子表示，定义 $V$ 的 $W$-同型分量（isotypic component）
+  $$
+  V[W] := \sum_{\substack{U \text{ } H \text{-subrep of } V \\ U\cong W \text{ as } H\text{-rep}}} U = \sum_{f \in \Hom_{H}(W, V)} \im f
+  $$
+  它自然是 $V$ 的 $H$-子表示，同时其定义方式使得 $V[W]$ 成为所谓的同型模（isotypic module），并具备其典范性质：$V[W] \cong W^{\oplus e}$，即 $V[W]$ 是若干份 $W$ 的直和．这里的 $e$ 目前依赖 $W$ 的选取．（[@rem-isotypic-component]）
+
+- 现在考虑全体 $V[W]$，其中 $W$ 取遍所有在 $V$ 中出现过的不可约 $H$-子表示（的同构类）．易见各 $V[W]$ 间 $k[H]$-线性无关．又由条件 $\dim_{k} V < +\infty$，这里只会取出有限个 $W$．$G$ 在全体 $V[W]$ 上有自然的群作用（[@rem-group-action]，注意这里使用了子群 $H$ 的正规性）
+  $$
+  g \cdot V[W] := \{ g \cdot v \mid v \in V[W] \} = V[g \otimes W]
+  $$
+  由 $V$ 作为 $G$-表示的不可约性，$V$ 是 $k[G]$-循环模（由单元素生成），故该作用是传递（transitive）的．
+
+- 由传递性，各 $V[W]$ 作为 $k$-线性空间维数相等；作为 $H$-表示同构于相同份数的 $W$ 的直和：即 $V[W] \cong W^{\oplus e}$ 中的 $e$ 不依赖于 $W$ 的选取．$e$ 有时被称为 $V$ 关于 $H$ 的分歧指数（ramification index）．
+
+- 由传递性和上述线性无关性，作为 $H$-表示，$V$ 可以分解为全体 $V[W]$ 的直和
+  $$
+  \Res G H V = \bigoplus_{W} V[W] \cong \bigoplus_{W} W^{\oplus e}
+  $$
+  这里 $W$ 取遍所有在 $V$ 中出现过的不可约 $H$-子表示的同构类．特别地，$\Res G H V$ 是半单表示．
+
+- 回忆刚刚规定的 $G$ 在全体 $V[W]$ 上的作用．子群
+  $$
+  I_G(W) := \{g \in G \mid g \cdot V[W] = V[W]\}
+  $$
+  是 $V[W]$ 的稳定核（stabilizer），被称为 $W$ 的惯性子群（inertia subgroup）．它有等价定义
+  $$
+  I_G(W) = \{ g \in G \mid g \otimes W \cong W \}
+  $$
+  且满足 $H \leq I_G(W) \leq G$．
+
+- 观察 $I_G(W)$ 定义，它是使得 $V[W]$ 成为 $I_G(W)$-表示的最大子群．
+
+- （efg 定理）注意传递作用的轨道唯一．由轨道-稳定核计数定理
+  $$
+  \dim_k V = [G : I_G(W)] \cdot \dim_k V[W] = [G : I_G(W)] \cdot \dim_k W \cdot e
+  $$
+  这里 $[G : I_G(W)]$，$\dim_k W$，$e$ 都不依赖于 $W$ 的选取．
+
+- 考虑 $k[G]$-模同态
+  $$
+  \begin{aligned}
+  k[G] \otimes_{k[I_G(W)]} V[W] &\to V \\
+  g \otimes v &\mapsto g \cdot v
+  \end{aligned}
+  $$
+  由上述 efg 维数计数，这同态是同构．故 $V$ 作为 $G$-表示可以由 $V[W]$ 诱导得到：$V \cong \Ind{I_G(W)}{G}{V[W]}$．
+
+- 诱导表示不可约蕴含原表示不可约（由诱导函子忠实、正合，[@rem-induction-functor]），故 $V[W]$ 作为 $I_G(W)$-表示不可约．
+
+长得很像代数数论的素理想分歧吧？我们甚至有 efg 定理呢．
+
+:::{#rem-isotypic-component}
+## 同型模（Isotypic module）和同型分量（Isotypic component）
+
+TODO（TFAE 们）
+
+有意思的是名字：isotypic $\rightsquigarrow$ iso typic $\rightsquigarrow$ of (the same) isomorphic type．也许是 Bourbaki 推广了这个词的使用 [@bourbaki_algebra_2022, {Section 4.4}]．
+:::
+
+:::{#rem-group-action}
+## 全体 $V[W]$ 上的群作用
+
+TODO
+:::
+
+:::{#rem-inertia-subgroup}
+## 惯性子群（Inertia subgroup）
+
+TODO
+:::
+
+:::{#rem-induction-functor}
+## 诱导函子
+
+TODO
+:::
