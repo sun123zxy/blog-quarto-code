@@ -1,7 +1,7 @@
 ---
 title: Clifford Theory：法式大题方法
 author: sun123zxy
-date: 2026-12-31
+date: 2027-01-01
 lang: zh
 bibliography: index.bib
 
@@ -11,8 +11,6 @@ categories:
   - rep-theory
 
 number-sections: true
-
-draft: true
 
 format:
   html: default
@@ -27,9 +25,9 @@ format:
 \newcommand{\mapsfrom}{\leftarrow \! |}
 \newcommand{\im}{\operatorname{im}}
 
-本篇继承[上篇诱导表示](/posts/20250606-indrep)的记号，假定读者熟悉诱导表示的张量积记号与常规记号之间的关系．$k$ 是任意域；$G$ 是任意群；表示是域 $k$ 上的有限维 $k[G]$-左模．
-
 在大群 $G$ 上可约的表示 $V$ 限制到其子群 $H$ 后仍然可约——忘记一部分群元的作用就好了．换句话说，限制表示不可约可以导出原表示不可约．此事反过来不一定成立——一个不可约表示限制到子群后，完全可能更细的分解为若干个不可约表示的直和．所谓 Clifford theory，就是研究在子群 $H$ 正规时不可约表示限制到子群后分解情况的理论．粗略的来说，此时因为对任意 $H$-表示 $W$，$W$ 的 $g$-共轭表示 $g \otimes W$ 仍然是 $H$-表示（[@rem-otimes-notation]），这使得我们有机会通过这种扭为分解找到较好的结构．
+
+本篇继承[上篇诱导表示](/posts/20250606-indrep)的记号，假定读者熟悉诱导表示的张量积记号与常规记号之间的关系．$k$ 是任意域；$G$ 是任意群；表示是域 $k$ 上的有限维 $k[G]$-左模．
 
 :::{#rem-otimes-notation}
 ## 共轭表示（conjugate representation），诱导表示与正规性
@@ -46,9 +44,11 @@ $$
 \Ind H G W = k[G] \otimes_{k[H]} W \cong \bigoplus_{[g] \in G/H} g \otimes W
 $$
 在 $H$ 正规时升级为 $H$-表示同构．
+
+传统上也用 $^gW$ 来表示 $g \otimes W$，但坏处是没有形式记号 $g \otimes w$ 来提示群作用的方式，且容易和原表示 $W$ 在集合论实体上混淆．
 :::
 
-Clifford Theory 的主要脉络可陈述如下：设 $k$ 是任意域，$G$ 是群，$H \triangleleft G$ 是其正规子群，$V$ 是 $G$ 在 $k$ 上的（有限维）不可约表示．（注意我们没有要求 $\Res G H V$ 半单——这将会是推论）
+下面是法式大题．设 $k$ 是任意域，$G$ 是群，$H \triangleleft G$ 是其正规子群，$V$ 是 $G$ 在 $k$ 上的（有限维）不可约表示．（注意我们没有要求 $\Res G H V$ 半单——这将会是推论）
 
 - 考虑全体 $\Res G H V$ 中的不可约 $H$-子表示 $W$ 的同构类 $[W]$．由条件 $\dim_{k} V < +\infty$ ，这里只会取出有限个 $[W]$．在其上定义 $G$-群作用 $g \cdot [W] := [g \cdot W] = [g \otimes W]$．
 
@@ -85,7 +85,7 @@ Clifford Theory 的主要脉络可陈述如下：设 $k$ 是任意域，$G$ 是�
   $$
   是 $V[W]$ 的稳定核（stabilizer），被称为 $W$ 的惯性子群（inertia subgroup）．它有等价定义
   $$
-  I_G(W) = \{ g \in G \mid g \otimes W \cong W \}
+  I_G(W) = \{ g \in G \mid g \otimes W \cong W \text{ as } H\text{-rep} \}
   $$
   且满足 $H \leq I_G(W) \leq G$．
 
@@ -132,14 +132,12 @@ Clifford Theory 的主要脉络可陈述如下：设 $k$ 是任意域，$G$ 是�
 有意思的是名字：isotypic $\rightsquigarrow$ iso typic $\rightsquigarrow$ of (the same) isomorphic type．也许是 Bourbaki 推广了这个词的使用 [@bourbaki_algebra_2022, {Section 4.4}]．
 :::
 
-:::{#rem-inertia-subgroup}
-## 惯性子群（Inertia subgroup）
-
-TODO
-:::
-
 :::{#rem-induction-functor}
 ## 诱导函子
 
-TODO
+回忆
+$$
+\Ind H G W = k[G] \otimes_{k[H]} W \cong \bigoplus_{[g] \in G/H} g \otimes W
+$$
+无论是正合性还是忠实性都可以只在线性空间层面验证，注意 $g \otimes W \cong W$ 作为 $k$-线性空间同构，故验证易．
 :::
