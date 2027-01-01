@@ -31,6 +31,23 @@ format:
 
 在大群 $G$ 上可约的表示 $V$ 限制到其子群 $H$ 后仍然可约——忘记一部分群元的作用就好了．换句话说，限制表示不可约可以导出原表示不可约．此事反过来不一定成立——一个不可约表示限制到子群后，完全可能更细的分解为若干个不可约表示的直和．所谓 Clifford theory，就是研究在子群 $H$ 正规时不可约表示限制到子群后分解情况的理论．粗略的来说，此时因为对任意 $H$-表示 $W$，$W$ 的 $g$-共轭表示 $g \otimes W$ 仍然是 $H$-表示（[@rem-otimes-notation]），这使得我们有机会通过这种扭为分解找到较好的结构．
 
+:::{#fig-clifford}
+
+```{tikz}
+\begin{tikzcd}
+	{G\text{-irr}} & V \\
+	{I_G(W)\text{-irr}} & {V[W]} \\
+	{H\text{-irr}} & W
+	\arrow["g", from=2-1, to=1-1]
+	\arrow["{\operatorname{Ind_{I_G(W)}^{G}}}"', curve={height=18pt}, from=2-2, to=1-2]
+	\arrow["g", no head, from=2-2, to=1-2]
+	\arrow[no head, from=3-1, to=2-1]
+	\arrow["{(-)^{\oplus e}}"', curve={height=18pt}, from=3-2, to=2-2]
+	\arrow["e", no head, from=3-2, to=2-2]
+\end{tikzcd}
+```
+:::
+
 本篇继承[上篇诱导表示](/posts/20250606-indrep)的记号，假定读者熟悉诱导表示的张量积记号与常规记号之间的关系．$k$ 是任意域；$G$ 是任意群；表示是域 $k$ 上的有限维 $k[G]$-左模．
 
 :::{#rem-otimes-notation}
